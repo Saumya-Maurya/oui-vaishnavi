@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pour Toi</title>
+    <style>
+        body {
+            background-color: #ffebee; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; 
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px 50px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: absolute; 
+            max-width: 400px;
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+        }
+
+        h1 {
+            color: #d81b60;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: #757575;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .primary-btn {
+            background-color: #ff4081;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background-color: #f50057;
+        }
+
+        /* Screen States for the Fade Effect */
+        #greetingScreen {
+            opacity: 1;
+            z-index: 20;
+            transform: translateY(0);
+        }
+
+        #greetingScreen.hidden {
+            opacity: 0;
+            pointer-events: none; 
+            transform: translateY(-20px); 
+        }
+
+        #questionScreen {
+            opacity: 0;
+            z-index: 10;
+            pointer-events: none;
+            transform: translateY(20px);
+        }
+
+        #questionScreen.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        /* THIS IS THE FIX: perfectly side-by-side layout */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px; /* Space between the two buttons */
+            height: 60px; 
+        }
+
+        #noBtn {
+            background-color: #e0e0e0;
+            color: #333;
+            /* Notice there is no 'position: absolute' here initially! */
+            transition: transform 0.1s; /* Makes the movement snap slightly */
+        }
+
+        #successMessage {
+            display: none;
+            color: #d81b60;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="greetingScreen">
+        <h1>Salut Vaishnavi ! ❤️</h1>
+        <p class="subtitle">J'ai une petite question pour toi...</p> 
+        <button class="primary-btn" id="nextBtn">Clique ici</button> 
+    </div>
+
+    <div class="container" id="questionScreen">
+        <h1 id="mainQuestion">Est-ce que tu m'aimes ?</h1>
+        <p class="subtitle" id="warningText">(S'il te plaît, ne sois pas fâchée !)</p>
+        
+        <div class="buttons" id="buttonContainer">
+            <button class="primary-btn" id="yesBtn">Oui</button>
+            <button id="noBtn">Non</button>
+        </div>
+
+        <div id="successMessage">
+            Je le savais ! Je t'aime aussi, Vaishnavi ! ❤️<br>
+            <span style="font-size: 1rem; color: #757575; font-weight: normal;">(Tu es bloquée avec moi pour toujours.)</span>
+        </div>
+    </div>
+
+    <script>
+        // Smooth Transition Logic
+        const nextBtn = document.getElementById('nextBtn');
+        const greetingScreen = document.getElementById('greetingScreen');
+        const questionScreen = document.getElementById('questionScreen');
+
+        nextBtn.addEventListener('click', function() {
+            greetingScreen.classList.add('hidden');
+            setTimeout(() => {
+                questionScreen.classList.add('visible');
+            }, 400); 
+        });
+
+        // Moving "No" Button Logic
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const successMessage = document.getElementById('successMessage');
+        const buttonContainer = document.getElementById('buttonContainer');
+        const warningText = document.getElementById('warningText');
+        const mainQuestion = document.getElementById('mainQuestion');
+
+        function moveButton() {
+            // The moment she hovers, we rip the button out of the side-by-side layout 
+            // and let it float anywhere on the screen
+            noBtn.style.position = 'fixed'; 
+            
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            const randomX = Math.floor(Math.random() * (windowWidth - btnWidth));
+            const randomY = Math.floor(Math.random() * (windowHeight - btnHeight));
+
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+        }
+
+        // Trigger on mouse hover or phone tap
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault(); 
+            moveButton();
+        });
+
+        // "Oui" Button Logic
+        yesBtn.addEventListener('click', function() {
+            buttonContainer.style.display = 'none'; 
+            warningText.style.display = 'none'; 
+            mainQuestion.style.display = 'none'; 
+            successMessage.style.display = 'block'; 
+        });
+    </script>
+
+</body>
+</html>
